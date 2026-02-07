@@ -1,0 +1,3573 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preact | Будущее медицины сегодня</title>
+    
+    <!-- Шрифты -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Exo+2:wght@100;200;300;400;500;600;700;800;900&family=Inter:wght@100;200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Иконки -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Библиотеки -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/apexcharts@3.35.0/dist/apexcharts.css">
+    
+    <!-- Стиль -->
+    <style>
+        /* ===== CSS ПЕРЕМЕННЫЕ ===== */
+        :root {
+            /* Цветовая палитра */
+            --color-deep-space: #0a0e17;
+            --color-space-dark: #121826;
+            --color-space-medium: #1a2238;
+            --color-space-light: #222b45;
+            
+            --color-neon-blue: #00f3ff;
+            --color-neon-cyan: #00d4ff;
+            --color-neon-aqua: #0aff9f;
+            --color-neon-purple: #9d4edd;
+            --color-neon-pink: #ff2a6d;
+            --color-neon-yellow: #ffde59;
+            
+            --color-text-primary: #ffffff;
+            --color-text-secondary: #e0e0ff;
+            --color-text-muted: #8a93b3;
+            --color-text-accent: #b3fffc;
+            
+            /* Градиенты */
+            --gradient-space: linear-gradient(135deg, var(--color-deep-space) 0%, var(--color-space-dark) 50%, var(--color-space-medium) 100%);
+            --gradient-neon-horizontal: linear-gradient(90deg, var(--color-neon-blue), var(--color-neon-cyan), var(--color-neon-aqua));
+            --gradient-neon-vertical: linear-gradient(180deg, var(--color-neon-blue), var(--color-neon-cyan), var(--color-neon-aqua));
+            --gradient-neon-diagonal: linear-gradient(135deg, var(--color-neon-blue) 0%, var(--color-neon-purple) 50%, var(--color-neon-pink) 100%);
+            --gradient-card: linear-gradient(145deg, rgba(26, 34, 56, 0.8) 0%, rgba(34, 43, 69, 0.4) 100%);
+            
+            /* Тени и свечения */
+            --shadow-glow-blue: 0 0 25px rgba(0, 243, 255, 0.5);
+            --shadow-glow-aqua: 0 0 25px rgba(10, 255, 159, 0.5);
+            --shadow-glow-purple: 0 0 25px rgba(157, 78, 221, 0.5);
+            --shadow-glow-pink: 0 0 25px rgba(255, 42, 109, 0.5);
+            --shadow-soft: 0 15px 35px rgba(0, 0, 0, 0.4);
+            --shadow-hard: 0 0 0 1px rgba(255, 255, 255, 0.1);
+            
+            /* Анимации */
+            --transition-smooth: all 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+            --transition-bounce: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            --transition-quick: all 0.3s ease;
+            
+            /* Геометрия */
+            --border-radius-sm: 8px;
+            --border-radius-md: 16px;
+            --border-radius-lg: 24px;
+            --border-radius-xl: 36px;
+            --border-radius-full: 1000px;
+            
+            /* Размеры */
+            --container-max: 1600px;
+            --section-spacing: 180px;
+            --section-spacing-sm: 120px;
+            
+            /* Адаптивные шрифты */
+            --font-size-hero-title: 5rem;
+            --font-size-section-title: 3.5rem;
+            --font-size-card-title: 1.6rem;
+            --font-size-body: 1.1rem;
+        }
+
+        /* ===== БАЗОВЫЕ СТИЛИ ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 100px;
+            font-size: 16px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--gradient-space);
+            color: var(--color-text-primary);
+            line-height: 1.7;
+            overflow-x: hidden;
+            position: relative;
+            min-height: 100vh;
+            font-size: var(--font-size-body);
+        }
+
+        /* Фоновые элементы */
+        .bg-elements {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .bg-grid {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 80px 80px;
+            opacity: 0.3;
+        }
+
+        .bg-orbit {
+            position: absolute;
+            border-radius: 50%;
+            border: 1px solid rgba(0, 243, 255, 0.1);
+            animation: orbit 40s linear infinite;
+        }
+
+        .bg-orbit-1 {
+            width: 800px;
+            height: 800px;
+            top: -400px;
+            left: -400px;
+            animation-delay: 0s;
+        }
+
+        .bg-orbit-2 {
+            width: 1200px;
+            height: 1200px;
+            top: -600px;
+            right: -600px;
+            animation-delay: -20s;
+        }
+
+        .bg-orbit-3 {
+            width: 600px;
+            height: 600px;
+            bottom: -300px;
+            left: 30%;
+            animation-delay: -10s;
+        }
+
+        .bg-particle {
+            position: absolute;
+            background: var(--gradient-neon-horizontal);
+            border-radius: 50%;
+            filter: blur(5px);
+            opacity: 0.2;
+        }
+
+        @keyframes orbit {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            line-height: 1.2;
+            letter-spacing: 0.5px;
+        }
+
+        .font-exo {
+            font-family: 'Exo 2', sans-serif;
+        }
+
+        .font-inter {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .container {
+            width: 100%;
+            max-width: var(--container-max);
+            margin: 0 auto;
+            padding: 0 40px;
+            position: relative;
+        }
+
+        section {
+            position: relative;
+            padding: var(--section-spacing) 0;
+            overflow: hidden;
+        }
+
+        .section-spacing-sm {
+            padding: var(--section-spacing-sm) 0;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 80px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .section-title {
+            font-size: var(--font-size-section-title);
+            margin-bottom: 30px;
+            background: var(--gradient-neon-horizontal);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-subtitle {
+            font-size: 1.4rem;
+            max-width: 800px;
+            margin: 0 auto;
+            color: var(--color-text-secondary);
+            font-weight: 300;
+            line-height: 1.6;
+        }
+
+        /* ===== НАВИГАЦИЯ ===== */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 10000;
+            padding: 25px 0;
+            background: rgba(10, 14, 23, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(0, 243, 255, 0.1);
+            transition: var(--transition-smooth);
+        }
+
+        .navbar.scrolled {
+            padding: 15px 0;
+            background: rgba(10, 14, 23, 0.95);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--gradient-neon-horizontal);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 900;
+            color: var(--color-deep-space);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .logo-icon::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent 30%, rgba(255, 255, 255, 0.3) 50%, transparent 70%);
+            animation: logoShine 3s infinite linear;
+        }
+
+        @keyframes logoShine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .logo-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 800;
+            background: var(--gradient-neon-horizontal);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Навигация для ПК - всегда показывается на больших экранах */
+        .nav-menu {
+            display: flex;
+            gap: 40px;
+        }
+
+        .nav-item {
+            position: relative;
+        }
+
+        .nav-link {
+            font-family: 'Exo 2', sans-serif;
+            font-weight: 600;
+            font-size: 1rem;
+            color: var(--color-text-secondary);
+            text-decoration: none;
+            padding: 10px 0;
+            transition: var(--transition-quick);
+            position: relative;
+        }
+
+        .nav-link::before {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--gradient-neon-horizontal);
+            transition: width 0.4s ease;
+        }
+
+        .nav-link:hover::before,
+        .nav-link.active::before {
+            width: 100%;
+        }
+
+        .nav-link:hover,
+        .nav-link.active {
+            color: var(--color-text-primary);
+        }
+
+        .nav-cta {
+            background: var(--gradient-neon-horizontal);
+            color: var(--color-deep-space);
+            padding: 12px 30px;
+            border-radius: var(--border-radius-full);
+            font-family: 'Exo 2', sans-serif;
+            font-weight: 700;
+            text-decoration: none;
+            transition: var(--transition-smooth);
+            box-shadow: var(--shadow-glow-blue);
+            display: inline-block;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .nav-cta:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 243, 255, 0.4);
+        }
+
+        /* Мобильное меню - скрыто по умолчанию */
+        .mobile-menu {
+            display: none;
+        }
+
+        /* Кнопка гамбургера - скрыта по умолчанию */
+        .mobile-toggle {
+            display: none;
+            background: transparent;
+            border: none;
+            color: var(--color-text-primary);
+            font-size: 1.8rem;
+            cursor: pointer;
+            z-index: 10001;
+        }
+
+        /* ===== HERO СЕКЦИЯ ===== */
+        #hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            padding-top: 120px;
+            overflow: hidden;
+        }
+
+        .hero-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        #particles-js {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+
+        .hero-glow {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80%;
+            height: 80%;
+            background: radial-gradient(circle, rgba(0, 243, 255, 0.15) 0%, transparent 70%);
+            filter: blur(60px);
+            opacity: 0.5;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            border-radius: var(--border-radius-full);
+            padding: 10px 25px;
+            font-family: 'Exo 2', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--color-neon-blue);
+            margin-bottom: 40px;
+            animation: pulseBadge 2s infinite;
+        }
+
+        @keyframes pulseBadge {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(0, 243, 255, 0.3); }
+            50% { box-shadow: 0 0 0 10px rgba(0, 243, 255, 0); }
+        }
+
+        .hero-title {
+            font-size: var(--font-size-hero-title);
+            line-height: 1.1;
+            margin-bottom: 30px;
+            background: var(--gradient-neon-diagonal);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 50px rgba(157, 78, 221, 0.3);
+        }
+
+        .hero-title span {
+            display: block;
+            font-size: 3.5rem;
+            background: var(--gradient-neon-horizontal);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-description {
+            font-size: 1.3rem;
+            max-width: 800px;
+            margin-bottom: 60px;
+            color: var(--color-text-secondary);
+            font-weight: 300;
+            line-height: 1.6;
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 60px;
+            margin-top: 80px;
+            flex-wrap: wrap;
+        }
+
+        .hero-stat {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3rem;
+            font-weight: 800;
+            background: var(--gradient-neon-horizontal);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            color: var(--color-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+        }
+
+        .hero-visualization {
+            position: absolute;
+            right: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 50%;
+            height: 70%;
+            z-index: 5;
+        }
+
+        .data-sphere {
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(0, 243, 255, 0.2) 0%, transparent 70%);
+            border: 2px solid rgba(0, 243, 255, 0.2);
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: sphereRotate 40s linear infinite;
+        }
+
+        .data-node {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--color-deep-space);
+            background: var(--gradient-neon-horizontal);
+            box-shadow: var(--shadow-glow-blue);
+            animation: nodeFloat 6s ease-in-out infinite;
+        }
+
+        .data-node:nth-child(1) { top: 10%; left: 30%; animation-delay: 0s; }
+        .data-node:nth-child(2) { top: 20%; right: 20%; animation-delay: -1s; }
+        .data-node:nth-child(3) { bottom: 30%; left: 10%; animation-delay: -2s; }
+        .data-node:nth-child(4) { bottom: 20%; right: 30%; animation-delay: -3s; }
+        .data-node:nth-child(5) { top: 50%; right: 10%; animation-delay: -4s; }
+
+        @keyframes sphereRotate {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        @keyframes nodeFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        /* ===== КНОПКИ ===== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            padding: 16px 40px;
+            border-radius: var(--border-radius-full);
+            font-family: 'Exo 2', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+            min-width: 200px;
+            text-align: center;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: inherit;
+            z-index: -1;
+            transition: opacity 0.4s ease;
+        }
+
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent 30%, rgba(255, 255, 255, 0.3) 50%, transparent 70%);
+            transform: translateX(-100%);
+            transition: transform 0.6s ease;
+            z-index: -1;
+        }
+
+        .btn:hover::after {
+            transform: translateX(100%);
+        }
+
+        .btn-primary {
+            background: var(--gradient-neon-horizontal);
+            color: var(--color-deep-space);
+            box-shadow: var(--shadow-glow-blue);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 243, 255, 0.4);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--color-neon-blue);
+            border: 2px solid var(--color-neon-blue);
+            box-shadow: 0 0 20px rgba(0, 243, 255, 0.2);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(0, 243, 255, 0.1);
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 243, 255, 0.3);
+        }
+
+        .btn-tertiary {
+            background: var(--gradient-neon-diagonal);
+            color: var(--color-deep-space);
+            box-shadow: var(--shadow-glow-purple);
+        }
+
+        .btn-tertiary:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(157, 78, 221, 0.4);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 25px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: flex-start;
+        }
+
+        /* ===== КАРТОЧКИ ===== */
+        .card {
+            background: var(--gradient-card);
+            backdrop-filter: blur(20px);
+            border-radius: var(--border-radius-lg);
+            padding: 40px 35px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(0, 243, 255, 0.05) 0%, transparent 50%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .card:hover::before {
+            opacity: 1;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            border-color: var(--color-neon-cyan);
+            box-shadow: var(--shadow-glow-blue), var(--shadow-soft);
+        }
+
+        .card-icon {
+            width: 70px;
+            height: 70px;
+            border-radius: var(--border-radius-md);
+            background: var(--gradient-neon-horizontal);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: var(--color-deep-space);
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .card-icon::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent 30%, rgba(255, 255, 255, 0.3) 50%, transparent 70%);
+            animation: cardIconShine 3s infinite linear;
+        }
+
+        @keyframes cardIconShine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .card-title {
+            font-size: var(--font-size-card-title);
+            margin-bottom: 20px;
+            color: var(--color-text-primary);
+            line-height: 1.3;
+        }
+
+        .card-description {
+            color: var(--color-text-secondary);
+            margin-bottom: 25px;
+            line-height: 1.6;
+            flex-grow: 1;
+        }
+
+        .card-features {
+            list-style: none;
+            margin-top: auto;
+        }
+
+        .card-feature {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            color: var(--color-text-muted);
+            font-size: 0.95rem;
+        }
+
+        .card-feature i {
+            color: var(--color-neon-aqua);
+            flex-shrink: 0;
+        }
+
+        .card-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            padding: 5px 15px;
+            background: rgba(10, 255, 159, 0.1);
+            border: 1px solid rgba(10, 255, 159, 0.3);
+            border-radius: var(--border-radius-full);
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--color-neon-aqua);
+            z-index: 2;
+        }
+
+        /* ===== СЕТКИ ===== */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 50px;
+            align-items: stretch;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 35px;
+            align-items: stretch;
+        }
+
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+            align-items: stretch;
+        }
+
+        /* ===== СЕКЦИЯ ПРОБЛЕМЫ ===== */
+        #problem {
+            position: relative;
+            overflow: visible;
+        }
+
+        .problem-visual {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.1;
+        }
+
+        .problem-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 35px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .problem-card {
+            text-align: center;
+            padding: 45px 30px;
+            background: rgba(26, 34, 56, 0.6);
+            border-radius: var(--border-radius-lg);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .problem-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: var(--gradient-neon-horizontal);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.6s ease;
+        }
+
+        .problem-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .problem-card:hover {
+            transform: translateY(-10px);
+            background: rgba(26, 34, 56, 0.8);
+            border-color: rgba(0, 243, 255, 0.2);
+        }
+
+        .problem-number {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4rem;
+            font-weight: 900;
+            background: var(--gradient-neon-horizontal);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+            margin-bottom: 20px;
+            opacity: 0.8;
+        }
+
+        .problem-card h3 {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            color: var(--color-text-primary);
+        }
+
+        /* ===== СЕКЦИЯ РЕШЕНИЯ ===== */
+        #solution {
+            position: relative;
+        }
+
+        .solution-visual {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            opacity: 0.3;
+        }
+
+        /* Новая визуализация для решения */
+        .solution-flow {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin: 80px 0;
+            position: relative;
+        }
+
+        .flow-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 180px;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* ИСПРАВЛЕННЫЙ КОД: Правильное позиционирование стрелок для ПК */
+        .flow-step:not(:last-child)::after {
+            content: '→';
+            position: absolute;
+            right: -30px;
+            top: 15px; /* Центрируем стрелку по вертикали относительно круга */
+            font-size: 2.5rem;
+            color: var(--color-neon-blue);
+            opacity: 0.7;
+            animation: pulseArrowHorizontal 2s infinite;
+        }
+
+        @keyframes pulseArrowHorizontal {
+            0%, 100% { opacity: 0.3; transform: translateX(0); }
+            50% { opacity: 1; transform: translateX(5px); }
+        }
+
+        .step-circle {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: var(--gradient-neon-horizontal);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            font-size: 2.2rem;
+            color: var(--color-deep-space);
+            box-shadow: var(--shadow-glow-blue);
+            transition: var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .step-circle::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent 30%, rgba(255, 255, 255, 0.4) 50%, transparent 70%);
+            animation: stepShine 3s infinite linear;
+        }
+
+        @keyframes stepShine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .flow-step:hover .step-circle {
+            transform: scale(1.1) rotate(10deg);
+            box-shadow: 0 0 40px rgba(0, 243, 255, 0.7);
+        }
+
+        .step-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            color: var(--color-text-primary);
+        }
+
+        .step-desc {
+            font-size: 0.9rem;
+            color: var(--color-text-muted);
+            line-height: 1.3;
+        }
+
+        /* ===== СЕКЦИЯ ТЕХНОЛОГИИ ===== */
+        #technology {
+            background: rgba(10, 14, 23, 0.7);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tech-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(0, 243, 255, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(157, 78, 221, 0.1) 0%, transparent 50%);
+            z-index: -1;
+        }
+
+        .tech-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 35px;
+            margin-top: 80px;
+        }
+
+        .tech-feature {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+
+        .tech-icon-wrapper {
+            flex-shrink: 0;
+            width: 70px;
+            height: 70px;
+            border-radius: var(--border-radius-md);
+            background: var(--gradient-neon-horizontal);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tech-icon {
+            font-size: 1.8rem;
+            color: var(--color-deep-space);
+            z-index: 2;
+        }
+
+        .tech-icon-wrapper::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent 30%, rgba(255, 255, 255, 0.4) 50%, transparent 70%);
+            animation: techIconShine 3s infinite linear;
+        }
+
+        @keyframes techIconShine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .tech-content h3 {
+            font-size: 1.4rem;
+            margin-bottom: 12px;
+            color: var(--color-neon-cyan);
+        }
+
+        .tech-content p {
+            color: var(--color-text-secondary);
+            line-height: 1.6;
+        }
+
+        .tech-chart-container {
+            margin-top: 100px;
+            background: rgba(26, 34, 56, 0.5);
+            border-radius: var(--border-radius-lg);
+            padding: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .tech-chart-title {
+            font-size: 1.8rem;
+            text-align: center;
+            margin-bottom: 0px;
+            color: var(--color-text-primary);
+        }
+
+        /* ===== СЕКЦИЯ ПРИМЕНЕНИЯ ===== */
+        #usecases {
+            position: relative;
+        }
+
+        .usecase-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 80px;
+            flex-wrap: wrap;
+        }
+
+        .usecase-tab {
+            padding: 15px 35px;
+            background: transparent;
+            border: 2px solid var(--color-neon-cyan);
+            color: var(--color-text-primary);
+            border-radius: var(--border-radius-full);
+            font-family: 'Exo 2', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .usecase-tab::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--gradient-neon-horizontal);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .usecase-tab.active,
+        .usecase-tab:hover {
+            border-color: transparent;
+            color: var(--color-deep-space);
+        }
+
+        .usecase-tab.active::before,
+        .usecase-tab:hover::before {
+            opacity: 1;
+        }
+
+        .usecase-tab span {
+            position: relative;
+            z-index: 2;
+        }
+
+        .usecase-content {
+            display: none;
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .usecase-content.active {
+            display: block;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .usecase-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+            gap: 35px;
+        }
+
+        /* ===== СЕКЦИЯ ИНВЕСТОРОВ ===== */
+        #investors {
+            background: rgba(10, 14, 23, 0.7);
+            position: relative;
+        }
+
+        .investor-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 25px;
+            margin-bottom: 80px;
+        }
+
+        .investor-stat {
+            text-align: center;
+            padding: 35px 25px;
+            background: rgba(26, 34, 56, 0.6);
+            border-radius: var(--border-radius-lg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: var(--transition-smooth);
+        }
+
+        .investor-stat:hover {
+            transform: translateY(-10px);
+            border-color: var(--color-neon-cyan);
+            background: rgba(26, 34, 56, 0.8);
+        }
+
+        .investor-stat-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3rem;
+            font-weight: 800;
+            background: var(--gradient-neon-horizontal);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+        }
+
+        .investor-stat-label {
+            font-size: 1.1rem;
+            color: var(--color-text-secondary);
+        }
+
+        .market-charts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(550px, 1fr));
+            gap: 40px;
+            margin-top: 80px;
+        }
+
+        .chart-container {
+            background: rgba(26, 34, 56, 0.6);
+            border-radius: var(--border-radius-lg);
+            padding: 90px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: var(--shadow-soft);
+            transition: var(--transition-smooth);
+        }
+
+        .chart-container:hover {
+            transform: translateY(-10px);
+            border-color: var(--color-neon-cyan);
+        }
+
+        .chart-title {
+            font-size: 1.4rem;
+            margin-bottom: 0px;
+            color: var(--color-neon-cyan);
+            text-align: center;
+        }
+
+        /* Новая версия дорожной карты */
+      
+        .roadmap-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+            gap: 35px;
+            margin-top: 10px;
+        }
+
+        .roadmap-card {
+            background: rgba(26, 34, 56, 0.6);
+            border-radius: var(--border-radius-lg);
+            padding: 40px 35px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .roadmap-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: var(--gradient-neon-horizontal);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.6s ease;
+        }
+
+        .roadmap-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .roadmap-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--color-neon-cyan);
+            background: rgba(26, 34, 56, 0.8);
+            box-shadow: var(--shadow-glow-blue), var(--shadow-soft);
+        }
+
+        .roadmap-date {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            color: var(--color-neon-aqua);
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .roadmap-card h4 {
+            font-size: 1.6rem;
+            margin-bottom: 15px;
+            color: var(--color-text-primary);
+        }
+
+        .roadmap-description {
+            color: var(--color-text-secondary);
+            line-height: 1.6;
+        }
+
+        /* ===== СЕКЦИЯ КОНКУРЕНЦИИ ===== */
+        #competition {
+            position: relative;
+        }
+
+        .comparison-container {
+            background: rgba(26, 34, 56, 0.6);
+            border-radius: var(--border-radius-lg);
+            padding: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow-x: auto;
+            margin-top: 80px;
+        }
+
+        .comparison-table {
+            width: 100%;
+            min-width: 1000px;
+            border-collapse: collapse;
+        }
+
+        .comparison-table th {
+            background: rgba(0, 243, 255, 0.1);
+            padding: 20px 15px;
+            text-align: center;
+            font-family: 'Exo 2', sans-serif;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--color-neon-cyan);
+            border-bottom: 2px solid var(--color-neon-cyan);
+        }
+
+        .comparison-table td {
+            padding: 20px 15px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--color-text-secondary);
+        }
+
+        .comparison-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .comparison-table tr:hover {
+            background: rgba(0, 243, 255, 0.05);
+        }
+
+        .feature-present {
+            color: var(--color-neon-aqua);
+            font-size: 1.3rem;
+        }
+
+        .feature-absent {
+            color: #ff4757;
+            font-size: 1.3rem;
+        }
+
+        .feature-partial {
+            color: var(--color-neon-yellow);
+            font-size: 1.3rem;
+        }
+
+        .competitive-advantages {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 35px;
+            margin-top: 80px;
+        }
+
+        .advantage-card {
+            text-align: center;
+            padding: 45px 30px;
+            background: rgba(26, 34, 56, 0.6);
+            border-radius: var(--border-radius-lg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .advantage-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: var(--gradient-neon-horizontal);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.6s ease;
+        }
+
+        .advantage-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .advantage-card:hover {
+            transform: translateY(-10px);
+            background: rgba(26, 34, 56, 0.8);
+        }
+
+        .advantage-icon {
+            font-size: 3rem;
+            margin-bottom: 25px;
+            color: var(--color-neon-cyan);
+        }
+
+        .advantage-card h3 {
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            color: var(--color-text-primary);
+        }
+
+        .advantage-card p {
+            color: var(--color-text-secondary);
+            line-height: 1.6;
+        }
+
+        /* ===== СЕКЦИЯ ГОСУДАРСТВА ===== */
+        #government {
+            background: rgba(10, 14, 23, 0.7);
+            position: relative;
+        }
+
+        .impact-visualization {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
+            gap: 35px;
+            margin-top: 80px;
+        }
+
+        .impact-item {
+            text-align: center;
+            padding: 45px 30px;
+            background: rgba(26, 34, 56, 0.6);
+            border-radius: var(--border-radius-lg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .impact-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(0, 243, 255, 0.1) 0%, transparent 50%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .impact-item:hover::before {
+            opacity: 1;
+        }
+
+        .impact-item:hover {
+            border-color: var(--color-neon-cyan);
+        }
+
+        .impact-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3.5rem;
+            font-weight: 900;
+            background: var(--gradient-neon-horizontal);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+            margin-bottom: 20px;
+        }
+
+        .impact-description {
+            font-size: 1.1rem;
+            color: var(--color-text-secondary);
+            line-height: 1.5;
+        }
+
+        .country-comparison {
+            margin-top: 100px;
+        }
+
+        .comparison-visual {
+            background: rgba(26, 34, 56, 0.6);
+            border-radius: var(--border-radius-lg);
+            padding: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 60px;
+        }
+
+        .country-bar {
+            display: flex;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .country-name {
+            width: 180px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .country-visual {
+            flex: 1;
+            height: 35px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--border-radius-full);
+            overflow: hidden;
+            margin: 0 25px;
+            position: relative;
+        }
+
+        .country-fill {
+            height: 100%;
+            border-radius: var(--border-radius-full);
+            background: var(--gradient-neon-horizontal);
+            width: 0;
+            transition: width 2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .country-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent 30%, rgba(255, 255, 255, 0.3) 50%, transparent 70%);
+            animation: fillShine 2s infinite linear;
+        }
+
+        @keyframes fillShine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .country-value {
+            width: 90px;
+            text-align: right;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 1.3rem;
+            color: var(--color-neon-cyan);
+            flex-shrink: 0;
+        }
+
+        /* ===== СЕКЦИЯ ПАРТНЕРОВ ===== */
+        #partners {
+            position: relative;
+        }
+
+        .partners-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 30px;
+            margin-top: 80px;
+        }
+
+        .partner-card {
+            height: 140px;
+            background: rgba(26, 34, 56, 0.6);
+            border-radius: var(--border-radius-lg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 25px;
+            transition: var(--transition-smooth);
+        }
+
+        .partner-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--color-neon-cyan);
+            background: rgba(26, 34, 56, 0.8);
+            box-shadow: var(--shadow-glow-blue);
+        }
+
+        .partner-logo {
+            max-width: 100%;
+            max-height: 100%;
+            filter: grayscale(100%) brightness(2);
+            opacity: 0.7;
+            transition: var(--transition-smooth);
+        }
+
+        .partner-card:hover .partner-logo {
+            filter: grayscale(0%) brightness(1);
+            opacity: 1;
+        }
+
+        /* ===== СЕКЦИЯ ДАННЫХ ===== */
+        #data {
+            background: rgba(10, 14, 23, 0.7);
+            position: relative;
+        }
+
+        .data-metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 25px;
+            margin-top: 80px;
+        }
+
+        .data-metric {
+            text-align: center;
+            padding: 35px 25px;
+            background: rgba(26, 34, 56, 0.6);
+            border-radius: var(--border-radius-lg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: var(--transition-smooth);
+        }
+
+        .data-metric:hover {
+            transform: translateY(-10px);
+            border-color: var(--color-neon-cyan);
+            background: rgba(26, 34, 56, 0.8);
+        }
+
+        .metric-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.8rem;
+            font-weight: 800;
+            background: var(--gradient-neon-horizontal);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+        }
+
+        .metric-label {
+            font-size: 1.1rem;
+            color: var(--color-text-secondary);
+        }
+
+        .data-flow-diagram {
+            margin-top: 100px;
+            height: 450px;
+            position: relative;
+            background: rgba(26, 34, 56, 0.3);
+            border-radius: var(--border-radius-lg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+        }
+
+        /* ===== СЕКЦИЯ CTA ===== */
+        #cta {
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-background {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at center, rgba(0, 243, 255, 0.15) 0%, transparent 70%);
+            z-index: -1;
+        }
+
+        .cta-title {
+            font-size: 3.5rem;
+            margin-bottom: 40px;
+            background: var(--gradient-neon-horizontal);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .cta-subtitle {
+            font-size: 1.4rem;
+            max-width: 800px;
+            margin: 0 auto 60px;
+            color: var(--color-text-secondary);
+            line-height: 1.6;
+        }
+
+        .cta-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        /* ===== ФУТЕР ===== */
+        footer {
+            background: rgba(10, 14, 23, 0.95);
+            border-top: 1px solid rgba(0, 243, 255, 0.1);
+            padding: 80px 0 40px;
+            position: relative;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 50px;
+            margin-bottom: 60px;
+        }
+
+        .footer-column h3 {
+            font-size: 1.4rem;
+            margin-bottom: 25px;
+            color: var(--color-text-primary);
+        }
+
+        .footer-logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            font-weight: 800;
+            background: var(--gradient-neon-horizontal);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+
+        .footer-description {
+            color: var(--color-text-secondary);
+            margin-bottom: 30px;
+            line-height: 1.7;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 15px;
+        }
+
+        .social-link {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.05);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--color-text-secondary);
+            font-size: 1.1rem;
+            transition: var(--transition-smooth);
+        }
+
+        .social-link:hover {
+            background: var(--gradient-neon-horizontal);
+            color: var(--color-deep-space);
+            transform: translateY(-5px);
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 15px;
+        }
+
+        .footer-links a {
+            color: var(--color-text-secondary);
+            text-decoration: none;
+            transition: var(--transition-quick);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .footer-links a:hover {
+            color: var(--color-neon-cyan);
+            transform: translateX(5px);
+        }
+
+        .footer-links a i {
+            font-size: 0.85rem;
+        }
+
+        .contact-info li {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+            color: var(--color-text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .contact-info i {
+            color: var(--color-neon-cyan);
+            width: 18px;
+            flex-shrink: 0;
+        }
+
+        .newsletter-form {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .newsletter-input {
+            flex: 1;
+            min-width: 200px;
+            padding: 14px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius-full);
+            color: var(--color-text-primary);
+            font-family: 'Inter', sans-serif;
+            font-size: 0.95rem;
+        }
+
+        .newsletter-input:focus {
+            outline: none;
+            border-color: var(--color-neon-cyan);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            color: var(--color-text-muted);
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+
+        /* ===== АДАПТИВНОСТЬ ===== */
+        @media (max-width: 1600px) {
+            :root {
+                --font-size-hero-title: 4.5rem;
+                --font-size-section-title: 3.2rem;
+            }
+            
+            .hero-title span {
+                font-size: 3rem;
+            }
+        }
+
+        @media (max-width: 1400px) {
+            .container {
+                padding: 0 35px;
+            }
+            
+            .hero-visualization {
+                display: none;
+            }
+            
+            .market-charts {
+                grid-template-columns: 1fr;
+            }
+            
+            .solution-flow {
+                gap: 20px;
+            }
+            
+            .flow-step:not(:last-child)::after {
+                right: -30px;
+            }
+        }
+
+        @media (max-width: 1200px) {
+            :root {
+                --font-size-hero-title: 4rem;
+                --font-size-section-title: 2.8rem;
+                --font-size-card-title: 1.5rem;
+                --font-size-body: 1.05rem;
+                --section-spacing: 150px;
+            }
+            
+            .container {
+                padding: 0 30px;
+            }
+            
+            .hero-title span {
+                font-size: 2.7rem;
+            }
+            
+            .hero-description {
+                font-size: 1.2rem;
+            }
+            
+            .section-subtitle {
+                font-size: 1.3rem;
+            }
+            
+            .grid-3, .grid-4 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .solution-flow {
+                gap: 15px;
+            }
+            
+            .flow-step {
+                width: 150px;
+            }
+            
+            .flow-step:not(:last-child)::after {
+                right: -25px;
+                font-size: 2rem;
+                top: 40px; /* Адаптируем под меньший размер круга */
+            }
+            
+            .step-circle {
+                width: 80px;
+                height: 80px;
+                font-size: 2rem;
+            }
+        }
+
+        @media (max-width: 992px) {
+            :root {
+                --font-size-hero-title: 3.5rem;
+                --font-size-section-title: 2.5rem;
+                --section-spacing: 120px;
+                --section-spacing-sm: 100px;
+            }
+            
+            /* На мобильных скрываем десктопное меню и показываем мобильное */
+            .nav-menu, .nav-cta {
+                display: none !important;
+            }
+            
+            .mobile-toggle {
+                display: block;
+            }
+            
+            .mobile-menu {
+                display: block;
+                position: fixed;
+                top: 0;
+                right: -100%;
+                width: 100%;
+                height: 100vh;
+                background: rgba(10, 14, 23, 0.98);
+                backdrop-filter: blur(20px);
+                padding: 100px 40px 40px;
+                transition: var(--transition-smooth);
+                z-index: 9999;
+                overflow-y: auto;
+            }
+            
+            .mobile-menu.active {
+                right: 0;
+            }
+            
+            .mobile-nav {
+                display: flex;
+                flex-direction: column;
+                gap: 25px;
+            }
+            
+            .mobile-nav-link {
+                font-size: 1.4rem;
+                color: var(--color-text-primary);
+                text-decoration: none;
+                padding: 12px 0;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+                transition: var(--transition-quick);
+            }
+            
+            .mobile-nav-link:hover {
+                color: var(--color-neon-cyan);
+                border-color: var(--color-neon-cyan);
+            }
+            
+            .mobile-cta {
+                margin-top: 40px;
+                display: inline-block;
+            }
+            
+            .hero-title span {
+                font-size: 2.4rem;
+            }
+            
+            .hero-description {
+                font-size: 1.1rem;
+            }
+            
+            .section-subtitle {
+                font-size: 1.2rem;
+            }
+            
+            .grid-2, .grid-3, .grid-4 {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+            
+            /* ИСПРАВЛЕНИЕ: Правильное позиционирование стрелок на мобильных */
+            .solution-flow {
+                flex-direction: column;
+                gap: 70px;
+                align-items: center;
+            }
+            
+            .flow-step {
+                width: 220px;
+                position: relative;
+            }
+            
+            /* ВЕРТИКАЛЬНЫЕ СТРЕЛКИ ДЛЯ МОБИЛЬНЫХ */
+            .flow-step:not(:last-child)::after {
+                content: '↓';
+                position: absolute;
+                left: 50%;
+                top: auto;
+                bottom: -50px;
+                right: auto;
+                transform: translateX(-50%);
+                font-size: 2.5rem;
+                color: var(--color-neon-blue);
+                opacity: 0.7;
+                animation: pulseArrowVertical 2s infinite;
+            }
+            
+            /* АНИМАЦИЯ ВЕРТИКАЛЬНЫХ СТРЕЛОК */
+            @keyframes pulseArrowVertical {
+                0%, 100% { 
+                    opacity: 0.3; 
+                    transform: translateX(-50%) translateY(0); 
+                }
+                50% { 
+                    opacity: 1; 
+                    transform: translateX(-50%) translateY(8px); /* Движение вниз */
+                }
+            }
+            
+            .btn-group {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                width: 100%;
+                max-width: 300px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            :root {
+                --font-size-hero-title: 3rem;
+                --font-size-section-title: 2.2rem;
+                --font-size-card-title: 1.4rem;
+                --font-size-body: 1rem;
+            }
+            
+            .container {
+                padding: 0 25px;
+            }
+            
+            section {
+                padding: var(--section-spacing-sm) 0;
+            }
+            
+            .hero-title {
+                font-size: var(--font-size-hero-title);
+            }
+            
+            .hero-title span {
+                font-size: 2rem;
+            }
+            
+            .hero-description {
+                font-size: 1.05rem;
+                margin-bottom: 50px;
+            }
+            
+            .hero-stats {
+                gap: 40px;
+                margin-top: 60px;
+            }
+            
+            .stat-value {
+                font-size: 2.5rem;
+            }
+            
+            .section-subtitle {
+                font-size: 1.1rem;
+            }
+            
+            .btn {
+                padding: 15px 35px;
+                font-size: 0.95rem;
+                min-width: auto;
+            }
+            
+            .card {
+                padding: 35px 25px;
+            }
+            
+            .card-icon {
+                width: 60px;
+                height: 60px;
+                font-size: 1.8rem;
+            }
+            
+            .usecase-tabs {
+                flex-direction: column;
+                gap: 12px;
+            }
+            
+            .usecase-tab {
+                width: 100%;
+                padding: 14px 25px;
+            }
+            
+            .chart-container {
+                padding: 25px 20px;
+            }
+            
+            .comparison-container {
+                padding: 25px 20px;
+            }
+            
+            .cta-title {
+                font-size: 2.8rem;
+            }
+            
+            .cta-subtitle {
+                font-size: 1.2rem;
+                margin-bottom: 50px;
+            }
+            
+            .cta-buttons {
+                gap: 20px;
+            }
+            
+            .footer-content {
+                gap: 40px;
+            }
+            
+            .newsletter-form {
+                flex-direction: column;
+            }
+            
+            .newsletter-input {
+                width: 100%;
+                min-width: auto;
+            }
+            
+            .roadmap-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            /* Дополнительное исправление для мобильных стрелок */
+            .solution-flow {
+                gap: 80px;
+            }
+            
+            .flow-step:not(:last-child)::after {
+                bottom: -55px;
+                font-size: 2.8rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            :root {
+                --font-size-hero-title: 2.5rem;
+                --font-size-section-title: 2rem;
+            }
+            
+            .container {
+                padding: 0 20px;
+            }
+            
+            .hero-title {
+                font-size: var(--font-size-hero-title);
+            }
+            
+            .hero-title span {
+                font-size: 1.7rem;
+            }
+            
+            .hero-badge {
+                font-size: 0.8rem;
+                padding: 8px 20px;
+            }
+            
+            .hero-stats {
+                gap: 30px;
+            }
+            
+            .stat-value {
+                font-size: 2.2rem;
+            }
+            
+            .stat-label {
+                font-size: 0.9rem;
+            }
+            
+            .section-title {
+                font-size: var(--font-size-section-title);
+            }
+            
+            .section-subtitle {
+                font-size: 1rem;
+            }
+            
+            .card {
+                padding: 30px 20px;
+            }
+            
+            .problem-number {
+                font-size: 3.5rem;
+            }
+            
+            .impact-value {
+                font-size: 3rem;
+            }
+            
+            .country-bar {
+                flex-wrap: wrap;
+                gap: 15px;
+            }
+            
+            .country-name {
+                width: 100%;
+                text-align: left;
+            }
+            
+            .country-visual {
+                width: 100%;
+                margin: 0;
+            }
+            
+            .country-value {
+                width: 100%;
+                text-align: left;
+            }
+            
+            .cta-title {
+                font-size: 2.3rem;
+            }
+            
+            .cta-subtitle {
+                font-size: 1.1rem;
+            }
+            
+            .solution-flow {
+                gap: 70px;
+            }
+            
+            .flow-step {
+                width: 200px;
+            }
+            
+            .flow-step:not(:last-child)::after {
+                bottom: -50px;
+                font-size: 2.5rem;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .hero-title {
+                font-size: 2.2rem;
+            }
+            
+            .hero-title span {
+                font-size: 1.5rem;
+            }
+            
+            .hero-stats {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 25px;
+            }
+            
+            .section-title {
+                font-size: 1.8rem;
+            }
+            
+            .problem-grid, .usecase-grid, .tech-features, .competitive-advantages {
+                grid-template-columns: 1fr;
+            }
+            
+            .cta-buttons .btn {
+                font-size: 0.9rem;
+                padding: 14px 25px;
+            }
+            
+            .solution-flow {
+                gap: 65px;
+            }
+            
+            .flow-step {
+                width: 180px;
+            }
+            
+            .flow-step:not(:last-child)::after {
+                bottom: -45px;
+                font-size: 2.2rem;
+            }
+        }
+
+        /* ===== УТИЛИТЫ ===== */
+        .text-center {
+            text-align: center;
+        }
+
+        .mb-30 { margin-bottom: 30px; }
+        .mb-50 { margin-bottom: 50px; }
+        .mb-80 { margin-bottom: 80px; }
+        .mb-100 { margin-bottom: 100px; }
+
+        .mt-30 { margin-top: 30px; }
+        .mt-50 { margin-top: 50px; }
+        .mt-80 { margin-top: 80px; }
+        .mt-100 { margin-top: 100px; }
+
+        .text-gradient {
+            background: var(--gradient-neon-horizontal);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .text-gradient-diagonal {
+            background: var(--gradient-neon-diagonal);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .glow-text {
+            text-shadow: 0 0 20px currentColor;
+        }
+
+        .fade-in {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Исправление проблем с выравниванием карточек */
+        .card-grid-fix {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        /* Гарантия одинаковой высоты карточек в сетке */
+        .grid-equal-height {
+            display: grid;
+            grid-auto-rows: 1fr;
+        }
+
+        /* Исправление для кнопок, которые выглядели как ссылки */
+        a.btn, button.btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            font-family: 'Exo 2', sans-serif;
+            font-weight: 700;
+        }
+
+        /* Улучшенное выравнивание текста в карточках */
+        .card-content {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-title, .card-description {
+            word-break: break-word;
+            overflow-wrap: break-word;
+        }
+    </style>
+</head>
+<body>
+    <!-- Фоновые элементы -->
+    <div class="bg-elements">
+        <div class="bg-grid"></div>
+        <div class="bg-orbit bg-orbit-1"></div>
+        <div class="bg-orbit bg-orbit-2"></div>
+        <div class="bg-orbit bg-orbit-3"></div>
+        
+        <!-- Динамические частицы -->
+        <div id="bg-particles"></div>
+    </div>
+
+    <!-- Навигация -->
+    <nav class="navbar">
+        <div class="container nav-container">
+            <a href="#" class="logo">
+                <div class="logo-icon">P</div>
+                <div class="logo-text">PREACT</div>
+            </a>
+            
+            <!-- Десктопное меню (показывается на ПК) -->
+            <div class="nav-menu">
+                <div class="nav-item"><a href="#problem" class="nav-link active">Проблема</a></div>
+                <div class="nav-item"><a href="#solution" class="nav-link">Решение</a></div>
+                <div class="nav-item"><a href="#technology" class="nav-link">Технология</a></div>
+                <div class="nav-item"><a href="#usecases" class="nav-link">Применение</a></div>
+                <div class="nav-item"><a href="#investors" class="nav-link">Инвесторам</a></div>
+                <div class="nav-item"><a href="#government" class="nav-link">Государству</a></div>
+            </div>
+            
+            <a href="#cta" class="nav-cta">Инвестировать</a>
+            
+            <!-- Кнопка гамбургера для мобильных -->
+            <button class="mobile-toggle" id="mobileToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+        
+        <!-- Мобильное меню (скрыто по умолчанию, показывается только на мобильных) -->
+        <div class="mobile-menu" id="mobileMenu">
+            <div class="mobile-nav">
+                <a href="#problem" class="mobile-nav-link">Проблема</a>
+                <a href="#solution" class="mobile-nav-link">Решение</a>
+                <a href="#technology" class="mobile-nav-link">Технология</a>
+                <a href="#usecases" class="mobile-nav-link">Применение</a>
+                <a href="#investors" class="mobile-nav-link">Инвесторам</a>
+                <a href="#government" class="mobile-nav-link">Государству</a>
+                
+                <a href="#cta" class="btn btn-primary mobile-cta">Инвестировать</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero секция -->
+    <section id="hero">
+        <div class="hero-background">
+            <div id="particles-js"></div>
+            <div class="hero-glow"></div>
+        </div>
+        
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-badge">
+                    <i class="fas fa-rocket"></i> Революция в медицине 1.0
+                </div>
+                
+                <h1 class="hero-title">
+                    PREACT
+                    <span>Будущее медицины сегодня</span>
+                </h1>
+                
+                <p class="hero-description">
+                    Первая в мире экосистема превентивного здравоохранения, которая превращает данные носимых устройств в спасенные жизни. 
+                    Используя искусственный интеллект для анализа 1000+ биометрических параметров, мы предупреждаем заболевания 
+                    за дни и недели до появления симптомов.
+                </p>
+                
+                <div class="btn-group">
+                    <a href="#solution" class="btn btn-primary">
+                        <i class="fas fa-play-circle"></i> Узнать как это работает
+                    </a>
+                    <a href="#investors" class="btn btn-secondary">
+                        <i class="fas fa-chart-line"></i> Инвестиционная презентация
+                    </a>
+                </div>
+                
+                <div class="hero-stats">
+                    <div class="hero-stat">
+                        <div class="stat-value">90%</div>
+                        <div class="stat-label">Точность прогноза</div>
+                    </div>
+                    <div class="hero-stat">
+                        <div class="stat-value">24/7</div>
+                        <div class="stat-label">Мониторинг здоровья</div>
+                    </div>
+                    <div class="hero-stat">
+                        <div class="stat-value"><50%</div>
+                        <div class="stat-label">Экономия на лечении</div>
+                    </div>
+                    <div class="hero-stat">
+                        <div class="stat-value">1000+</div>
+                        <div class="stat-label">Параметров анализа</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Проблема -->
+    <section id="problem" class="section-spacing-sm">
+        <div class="problem-visual"></div>
+        
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Почему существующая медицина <span>неэффективна</span>?</h2>
+                <p class="section-subtitle">
+                    Традиционный подход к здравоохранению реагирует на болезни, а не предотвращает их. 
+                    Мы теряем время, ресурсы и самое главное — человеческие жизни.
+                </p>
+            </div>
+            
+            <div class="problem-grid grid-equal-height">
+                <div class="problem-card" data-aos="fade-up" data-aos-delay="100">
+                    <div class="problem-number">01</div>
+                    <h3>Поздняя диагностика</h3>
+                    <div class="card-content">
+                        <p class="card-description">
+                            73% хронических заболеваний диагностируются на поздних стадиях, 
+                            когда лечение сложное, дорогое и менее эффективное.
+                        </p>
+                        <div class="card-features">
+                            <div class="card-feature">
+                                <i class="fas fa-clock"></i>
+                                <span>Потеря критического времени</span>
+                            </div>
+                            <div class="card-feature">
+                                <i class="fas fa-money-bill-wave"></i>
+                                <span>Увеличение стоимости лечения в 8-12 раз</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="problem-card" data-aos="fade-up" data-aos-delay="200">
+                    <div class="problem-number">02</div>
+                    <h3>Хаос при эпидемиях</h3>
+                    <div class="card-content">
+                        <p class="card-description">
+                            Отсутствие системного мониторинга приводит к неконтролируемому 
+                            распространению инфекций и экономическим потерям.
+                        </p>
+                        <div class="card-features">
+                            <div class="card-feature">
+                                <i class="fas fa-virus"></i>
+                                <span>Отсутствие раннего обнаружения угроз</span>
+                            </div>
+                            <div class="card-feature">
+                                <i class="fas fa-hospital"></i>
+                                <span>Перегруз системы здравоохранения</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="problem-card" data-aos="fade-up" data-aos-delay="300">
+                    <div class="problem-number">03</div>
+                    <h3>Экономическая неэффективность</h3>
+                    <div class="card-content">
+                        <p class="card-description">
+                            Государства тратят ресурсы на лечение, а не на профилактику, 
+                            что приводит к финансовой нагрузке на систему здравоохранения.
+                        </p>
+                        <div class="card-features">
+                            <div class="card-feature">
+                                <i class="fas fa-dollar-sign"></i>
+                                <span>Высокие расходы на экстренное лечение</span>
+                            </div>
+                            <div class="card-feature">
+                                <i class="fas fa-industry"></i>
+                                <span>Потери производительности труда</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="problem-card" data-aos="fade-up" data-aos-delay="400">
+                    <div class="problem-number">04</div>
+                    <h3>Неиспользованные данные</h3>
+                    <div class="card-content">
+                        <p class="card-description">
+                            Миллионы носимых устройств генерируют терабайты медицински ценных данных, 
+                            которые сегодня практически не используются для профилактики заболеваний.
+                        </p>
+                        <div class="card-features">
+                            <div class="card-feature">
+                                <i class="fas fa-database"></i>
+                                <span>Неструктурированные данные</span>
+                            </div>
+                            <div class="card-feature">
+                                <i class="fas fa-brain"></i>
+                                <span>Отсутствие интеллектуального анализа</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Решение -->
+    <section id="solution" class="section-spacing-sm">
+        <div class="solution-visual"></div>
+        
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Как работает <span>Preact</span>?</h2>
+                <p class="section-subtitle">
+                    Мы создали первую в мире интеллектуальную экосистему, которая непрерывно анализирует 
+                    биометрические данные и предупреждает о проблемах со здоровьем до их возникновения.
+                </p>
+            </div>
+            
+            <!-- Новая визуализация работы системы -->
+            <div class="solution-flow">
+                <div class="flow-step" data-aos="fade-up" data-aos-delay="100">
+                    <!-- ИСПРАВЛЕНИЕ: Используем правильную иконку умных часов -->
+                    <div class="step-circle"><i class="fas fa-ring"></i></div>
+                    <div class="step-title">Устройства</div>
+                    <div class="step-desc">Apple Watch, Fitbit, кольца, браслеты</div>
+                </div>
+                
+                <div class="flow-step" data-aos="fade-up" data-aos-delay="200">
+                    <div class="step-circle"><i class="fas fa-mobile-alt"></i></div>
+                    <div class="step-title">Приложение</div>
+                    <div class="step-desc">Сбор и первичная обработка</div>
+                </div>
+                
+                <div class="flow-step" data-aos="fade-up" data-aos-delay="300">
+                    <div class="step-circle"><i class="fas fa-cloud-upload-alt"></i></div>
+                    <div class="step-title">Облако Preact</div>
+                    <div class="step-desc">Защищенное хранение данных</div>
+                </div>
+                
+                <div class="flow-step" data-aos="fade-up" data-aos-delay="400">
+                    <div class="step-circle"><i class="fas fa-brain"></i></div>
+                    <div class="step-title">AI Анализ</div>
+                    <div class="step-desc">Нейросети и алгоритмы анализа </div>
+                </div>
+                
+                <div class="flow-step" data-aos="fade-up" data-aos-delay="500">
+                    <div class="step-circle"><i class="fas fa-user"></i></div>
+                    <div class="step-title">Пользователь</div>
+                    <div class="step-desc">Уведомления и рекомендации</div>
+                </div>
+                
+                <div class="flow-step" data-aos="fade-up" data-aos-delay="600">
+                    <div class="step-circle"><i class="fas fa-user-md"></i></div>
+                    <div class="step-title">Врач</div>
+                    <div class="step-desc">Детальный отчет и диагноз</div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-100">
+                <h3 class="section-title mb-50">Процесс работы в <span>реальном времени</span></h3>
+                
+                <div class="grid-3 grid-equal-height">
+                    <div class="card" data-aos="fade-up" data-aos-delay="100">
+                        <div class="card-icon"><i class="fas fa-heartbeat"></i></div>
+                        <div class="card-content">
+                            <div class="card-title">Сбор данных</div>
+                            <p class="card-description">Устройства собирают 1000+ параметров: сердечный ритм, дыхание, сон, активность, кислород в крови, температуру и другие показатели.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="card" data-aos="fade-up" data-aos-delay="200">
+                        <div class="card-icon"><i class="fas fa-brain"></i></div>
+                        <div class="card-content">
+                            <div class="card-title">AI Анализ</div>
+                            <p class="card-description">Нейросети анализируют данные, выявляя малейшие отклонения от нормы. Точность прогноза достигает 90%.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="card" data-aos="fade-up" data-aos-delay="300">
+                        <div class="card-icon"><i class="fas fa-bell"></i></div>
+                        <div class="card-content">
+                            <div class="card-title">Уведомления</div>
+                            <p class="card-description">При обнаружении аномалий система отправляет уведомления пользователю и врачу с детальным отчетом и рекомендациями.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Технология -->
+    <section id="technology" class="section-spacing-sm">
+        <div class="tech-background"></div>
+        
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Передовые <span>технологии</span> Preact</h2>
+                <p class="section-subtitle">
+                    Мы используем самые современные технологии искусственного интеллекта, машинного обучения 
+                    и анализа больших данных для создания революционной системы превентивной медицины.
+                </p>
+            </div>
+            
+            <div class="tech-features">
+                <div class="tech-feature" data-aos="fade-up" data-aos-delay="100">
+                    <div class="tech-icon-wrapper">
+                        <i class="fas fa-brain tech-icon"></i>
+                    </div>
+                    <div class="tech-content">
+                        <h3>Глубокое обучение</h3>
+                        <p>Нейронные сети анализируют временные ряды биометрических данных, выявляя сложные паттерны и аномалии.</p>
+                    </div>
+                </div>
+                
+                <div class="tech-feature" data-aos="fade-up" data-aos-delay="200">
+                    <div class="tech-icon-wrapper">
+                        <i class="fas fa-dna tech-icon"></i>
+                    </div>
+                    <div class="tech-content">
+                        <h3>Геномика и протеомика</h3>
+                        <p>Интеграция генетических данных позволяет создавать персонализированные модели риска заболеваний для каждого пользователя.</p>
+                    </div>
+                </div>
+                
+                <div class="tech-feature" data-aos="fade-up" data-aos-delay="300">
+                    <div class="tech-icon-wrapper">
+                        <i class="fas fa-shield-alt tech-icon"></i>
+                    </div>
+                    <div class="tech-content">
+                        <h3>Безопасность данных</h3>
+                        <p>End-to-end шифрование, блокчейн для аудита доступа и полное соответствие стандартам защиты и медицинской конфиденциальности.</p>
+                    </div>
+                </div>
+                
+                <div class="tech-feature" data-aos="fade-up" data-aos-delay="400">
+                    <div class="tech-icon-wrapper">
+                        <i class="fas fa-bolt tech-icon"></i>
+                    </div>
+                    <div class="tech-content">
+                        <h3>Реальное время</h3>
+                        <p>Обработка данных за несколько секунд, что позволяет мгновенно реагировать на критические изменения показателей здоровья.</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="tech-chart-container" data-aos="fade-up" data-aos-delay="500">
+                <h3 class="tech-chart-title">Эффективность Preact по сравнению с традиционными методами</h3>
+                <div id="techChart" style="height: 450px;"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Применение -->
+    <section id="usecases" class="section-spacing-sm">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Где применяется <span>Preact</span>?</h2>
+                <p class="section-subtitle">
+                    Наша технология решает проблемы на всех уровнях: от индивидуального здоровья 
+                    до глобальных эпидемиологических угроз.
+                </p>
+            </div>
+            
+            <div class="usecase-tabs">
+                <button class="usecase-tab active" data-target="individual">
+                    <i class="fas fa-user"></i> <span>Индивидуальное здоровье</span>
+                </button>
+                <button class="usecase-tab" data-target="public">
+                    <i class="fas fa-users"></i> <span>Публичное здоровье</span>
+                </button>
+                <button class="usecase-tab" data-target="corporate">
+                    <i class="fas fa-building"></i> <span>Корпоративное здоровье</span>
+                </button>
+            </div>
+            
+            <div class="usecase-content active" id="individual-content">
+                <div class="usecase-grid grid-equal-height">
+                    <div class="card" data-aos="fade-up" data-aos-delay="100">
+                        <div class="card-badge">B2C</div>
+                        <div class="card-icon"><i class="fas fa-heart"></i></div>
+                        <div class="card-content">
+                            <div class="card-title">Раннее предупреждение заболеваний</div>
+                            <p class="card-description">Preact обнаруживает отклонения в показателях здоровья за 7-14 дней до появления симптомов. Например, аномалии в сердечном ритме могут указывать на риск инфаркта.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="card" data-aos="fade-up" data-aos-delay="200">
+                        <div class="card-badge">B2C</div>
+                        <div class="card-icon"><i class="fas fa-user-md"></i></div>
+                        <div class="card-content">
+                            <div class="card-title">Удаленный мониторинг для врача</div>
+                            <p class="card-description">Врач получает структурированные отчеты о состоянии пациента без необходимости анализировать сырые данные. Это экономит время и повышает точность диагностики.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="card" data-aos="fade-up" data-aos-delay="300">
+                        <div class="card-badge">B2C</div>
+                        <div class="card-icon"><i class="fas fa-dumbbell"></i></div>
+                        <div class="card-content">
+                            <div class="card-title">Персонализированные рекомендации</div>
+                            <p class="card-description">На основе данных о сне, активности и стрессе система предлагает индивидуальные рекомендации по улучшению качества жизни и предотвращению заболеваний.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="usecase-content" id="public-content">
+                <div class="usecase-grid grid-equal-height">
+                    <div class="card" data-aos="fade-up" data-aos-delay="100">
+                        <div class="card-badge">B2G</div>
+                        <div class="card-icon"><i class="fas fa-virus"></i></div>
+                        <div class="card-content">
+                            <div class="card-title">Контроль эпидемий</div>
+                            <p class="card-description">При обнаружении симптомов вирусных заболеваний у группы пользователей в определенном районе, система автоматически предупреждает органы здравоохранения.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="card" data-aos="fade-up" data-aos-delay="200">
+                        <div class="card-badge">B2G</div>
+                        <div class="card-icon"><i class="fas fa-chart-bar"></i></div>
+                        <div class="card-content">
+                            <div class="card-title">Популяционный анализ здоровья</div>
+                            <p class="card-description">Анонимизированные данные позволяют анализировать здоровье населения в разрезе регионов, возрастов, профессий для разработки целевых программ.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="usecase-content" id="corporate-content">
+                <div class="usecase-grid grid-equal-height">
+                    <div class="card" data-aos="fade-up" data-aos-delay="100">
+                        <div class="card-badge">B2B</div>
+                        <div class="card-icon"><i class="fas fa-briefcase-medical"></i></div>
+                        <div class="card-content">
+                            <div class="card-title">Корпоративное здоровье сотрудников</div>
+                            <p class="card-description">Мониторинг здоровья сотрудников, снижение заболеваемости, увеличение производительности труда и снижение расходов на страховку.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="card" data-aos="fade-up" data-aos-delay="200">
+                        <div class="card-badge">B2B</div>
+                        <div class="card-icon"><i class="fas fa-hand-holding-medical"></i></div>
+                        <div class="card-content">
+                            <div class="card-title">Страховые компании</div>
+                            <p class="card-description">Персонализированные страховые тарифы на основе реальных данных о здоровье, снижение страховых случаев на 30-40%.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Для инвесторов -->
+    <section id="investors" class="section-spacing-sm">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Инвестиционная <span>привлекательность</span></h2>
+                <p class="section-subtitle">
+                    Preact — это не только социально значимый проект, но и перспективная инвестиционная 
+                    возможность с четкой стратегией монетизации и масштабирования.
+                </p>
+            </div>
+            
+            <div class="investor-stats">
+                <div class="investor-stat" data-aos="fade-up" data-aos-delay="100">
+                    <div class="investor-stat-value">$280млрд</div>
+                    <div class="investor-stat-label">Объем рынка по всему миру к 2026</div>
+                </div>
+                
+                <div class="investor-stat" data-aos="fade-up" data-aos-delay="200">
+                    <div class="investor-stat-value">45%</div>
+                    <div class="investor-stat-label">CAGR 2025-2030</div>
+                </div>
+                
+                <div class="investor-stat" data-aos="fade-up" data-aos-delay="300">
+                    <div class="investor-stat-value"> <$500М</div>
+                    <div class="investor-stat-label">Прогноз выручки в Казахстане к 2030</div>
+                </div>
+            </div>
+            
+            <div class="market-charts">
+                <div class="chart-container" data-aos="fade-up" data-aos-delay="400">
+                    <h3 class="chart-title">Рынок цифрового здравоохранения ($ млрд)</h3>
+                    <div id="marketChart" style="height: 350px;"></div>
+                </div>
+                
+                <div class="chart-container" data-aos="fade-up" data-aos-delay="500">
+                    <h3 class="chart-title">Модель монетизации Preact</h3>
+                    <div id="revenueChart" style="height: 350px;"></div>
+                </div>
+            </div>
+            
+            <!-- Новая версия дорожной карты -->
+            <div data-aos="fade-up" data-aos-delay="600" style="margin-top: 90px;">
+                <h3 class="section-title text-center mb-80">Дорожная карта <span>развития</span></h3>
+                
+                <div class="roadmap-cards">
+                    <div class="roadmap-card">
+                        <div class="roadmap-date">Q2 2026</div>
+                        <h4>Запуск MVP и пилотные проекты</h4>
+                        <p class="roadmap-description">Завершение разработки и тестирование платформы. Первые пилотные проекты с медицинскими учреждениями Казахстана.</p>
+                    </div>
+                    
+                    <div class="roadmap-card">
+                        <div class="roadmap-date">Q4 2026</div>
+                        <h4>Выход на рынок Казахстана</h4>
+                        <p class="roadmap-description">Партнерство с 50+ клиниками и 3 страховыми компаниями. Интеграция с государственной системой здравоохранения.</p>
+                    </div>
+                    
+                    <div class="roadmap-card">
+                        <div class="roadmap-date">Q1 2028</div>
+                        <h4>Экспансия в СНГ</h4>
+                        <p class="roadmap-description">Выход на рынки России, Беларуси, Узбекистана. Партнерство с национальными системами здравоохранения.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Для государства -->
+    <section id="government" class="section-spacing-sm">
+        <div class="container">
+            <div class="section-header">
+                <h2 class="section-title">Социально-экономический <span>эффект</span></h2>
+                <p class="section-subtitle">
+                    Внедрение Preact позволит значительно улучшить качество жизни населения, 
+                    снизить нагрузку на систему здравоохранения и стимулировать экономический рост.
+                </p>
+            </div>
+            
+            <div class="impact-visualization">
+                <div class="impact-item" data-aos="fade-up" data-aos-delay="100">
+                    <div class="impact-value">30-40%</div>
+                    <div class="impact-description">Снижение смертности от предотвратимых заболеваний</div>
+                </div>
+                
+                <div class="impact-item" data-aos="fade-up" data-aos-delay="200">
+                    <div class="impact-value"><$3млрд</div>
+                    <div class="impact-description">Экономия бюджета Казахстана на здравоохранении к 2030</div>
+                </div>
+                
+                <div class="impact-item" data-aos="fade-up" data-aos-delay="300">
+                    <div class="impact-value"><5 лет</div>
+                    <div class="impact-description">Увеличение средней продолжительности жизни</div>
+                </div>
+                
+                <div class="impact-item" data-aos="fade-up" data-aos-delay="400">
+                    <div class="impact-value"><25,000</div>
+                    <div class="impact-description">Новых рабочих мест в сфере digital health к 2028</div>
+                </div>
+            </div>
+            
+            <div class="country-comparison" data-aos="fade-up" data-aos-delay="500">
+                <h3 class="section-title text-center mb-80">Индекс качества жизни с Preact vs Страны ОЭСР</h3>
+                
+                <div class="comparison-visual">
+                    <div class="country-bar">
+                        <div class="country-name">Казахстан (текущий)</div>
+                        <div class="country-visual">
+                            <div class="country-fill" data-width="65"></div>
+                        </div>
+                        <div class="country-value">65/100</div>
+                    </div>
+                    
+                    <div class="country-bar">
+                        <div class="country-name">Казахстан с Preact</div>
+                        <div class="country-visual">
+                            <div class="country-fill" data-width="88"></div>
+                        </div>
+                        <div class="country-value">84-86/100</div>
+                    </div>
+                    
+                    <div class="country-bar">
+                        <div class="country-name">Германия</div>
+                        <div class="country-visual">
+                            <div class="country-fill" data-width="85"></div>
+                        </div>
+                        <div class="country-value">85/100</div>
+                    </div>
+                    
+                    <div class="country-bar">
+                        <div class="country-name">Япония</div>
+                        <div class="country-visual">
+                            <div class="country-fill" data-width="82"></div>
+                        </div>
+                        <div class="country-value">82/100</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section id="cta" class="section-spacing-sm">
+        <div class="cta-background"></div>
+        
+        <div class="container">
+            <div class="section-header">
+                <h2 class="cta-title">Готовы изменить <span>будущее медицины</span>?</h2>
+                <p class="cta-subtitle">
+                    Станьте частью проекта, который спасет миллионы жизней и создаст новую отрасль экономики. 
+                    Инвестируйте в технологию будущего сегодня.
+                </p>
+            </div>
+            
+            <div class="cta-buttons" data-aos="fade-up" data-aos-delay="100">
+                <a href="#contact" class="btn btn-primary">
+                    <i class="fas fa-file-invoice-dollar"></i> Запросить инвестиционную презентацию
+                </a>
+                <a href="#demo" class="btn btn-secondary">
+                    <i class="fas fa-video"></i> Записаться на демонстрацию
+                </a>
+            </div>
+            
+            <div class="text-center mt-100" data-aos="fade-up" data-aos-delay="200">
+                <h3 class="section-title mb-50">Свяжитесь с нами</h3>
+                
+                <div class="grid-3">
+                    <div class="card">
+                        <div class="card-icon"><i class="fas fa-envelope"></i></div>
+                        <div class="card-content">
+                            <div class="card-title">Email</div>
+                            <p class="card-description">userovnurik111@gmail.com</p>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-icon"><i class="fas fa-phone"></i></div>
+                        <div class="card-content">
+                            <div class="card-title">Телефон</div>
+                            <p class="card-description">+7 (771) 864-88-27</p>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-icon"><i class="fas fa-map-marker-alt"></i></div>
+                        <div class="card-content">
+                            <div class="card-title">Адрес</div>
+                            <p class="card-description">г. Астана</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Футер -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <div class="footer-logo">PREACT</div>
+                    <p class="footer-description">
+                        Первая в мире экосистема превентивного здравоохранения. 
+                        Мы превращаем данные носимых устройств в спасенные жизни, 
+                        создавая будущее медицины уже сегодня.
+                    </p>
+                    
+                    <div class="social-links">
+                        <a href="#" class="social-link"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-telegram"></i></a>
+                        <a href="#" class="social-link"><i class="fab fa-youtube"></i></a>
+                    </div>
+                </div>
+                
+                <div class="footer-column">
+                    <h3>Навигация</h3>
+                    <ul class="footer-links">
+                        <li><a href="#problem"><i class="fas fa-chevron-right"></i> Проблема</a></li>
+                        <li><a href="#solution"><i class="fas fa-chevron-right"></i> Решение</a></li>
+                        <li><a href="#technology"><i class="fas fa-chevron-right"></i> Технология</a></li>
+                        <li><a href="#usecases"><i class="fas fa-chevron-right"></i> Применение</a></li>
+                        <li><a href="#investors"><i class="fas fa-chevron-right"></i> Инвесторам</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-column">
+                    <h3>Контакты</h3>
+                    <ul class="contact-info">
+                        <li><i class="fas fa-envelope"></i> userovnurik111@gmail.com</li>
+                        <li><i class="fas fa-phone"></i> +7 (771) 864-88-27</li>
+                        <li><i class="fas fa-map-marker-alt"></i> г. Астана</li>
+                        <li><i class="fas fa-clock"></i> Пн-Пт 9:00-18:00</li>
+                    </ul>
+                    
+                    <div class="newsletter-form">
+                        <input type="email" class="newsletter-input" placeholder="Ваш email">
+                        <button class="btn btn-primary">Подписаться</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2026 Preact. Все права защищены. Будущее медицины начинается сегодня.</p>
+                <p>Данный сайт является презентацией проекта и не является публичной офертой.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Скрипты -->
+    <script src="https://cdn.jsdelivr.net/particles.js/2.0.0/particles.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    
+    <script>
+        // Инициализация AOS
+        AOS.init({
+            duration: 1000,
+            once: true,
+            offset: 100,
+            disable: function() {
+                return window.innerWidth < 768;
+            }
+        });
+
+        // Частицы в фоне hero
+        particlesJS('particles-js', {
+            particles: {
+                number: { value: 120, density: { enable: true, value_area: 1500 } },
+                color: { value: "#00f3ff" },
+                shape: { type: "circle" },
+                opacity: { value: 0.6, random: true, anim: { enable: true, speed: 1, opacity_min: 0.1 } },
+                size: { value: 3, random: true, anim: { enable: true, speed: 2, size_min: 0.1 } },
+                line_linked: {
+                    enable: true,
+                    distance: 150,
+                    color: "#0aff9f",
+                    opacity: 0.3,
+                    width: 1
+                },
+                move: { enable: true, speed: 2, direction: "none", random: true, straight: false, out_mode: "out" }
+            },
+            interactivity: {
+                detect_on: "canvas",
+                events: { 
+                    onhover: { enable: true, mode: "repulse" },
+                    onclick: { enable: true, mode: "push" }
+                },
+                modes: {
+                    repulse: { distance: 80, duration: 0.4 },
+                    push: { particles_nb: 3 }
+                }
+            },
+            retina_detect: true
+        });
+
+        // Частицы в общем фоне
+        particlesJS('bg-particles', {
+            particles: {
+                number: { value: 60, density: { enable: true, value_area: 800 } },
+                color: { value: "#9d4edd" },
+                shape: { type: "circle" },
+                opacity: { value: 0.3, random: true },
+                size: { value: 2, random: true },
+                line_linked: {
+                    enable: true,
+                    distance: 120,
+                    color: "#ff2a6d",
+                    opacity: 0.1,
+                    width: 1
+                },
+                move: { enable: true, speed: 0.8, direction: "none", random: true, straight: false, out_mode: "out" }
+            },
+            retina_detect: true
+        });
+
+        // Мобильное меню
+        const mobileToggle = document.getElementById('mobileToggle');
+        const mobileMenu = document.getElementById('mobileMenu');
+        
+        mobileToggle.addEventListener('click', () => {
+            mobileMenu.classList.toggle('active');
+            mobileToggle.innerHTML = mobileMenu.classList.contains('active') 
+                ? '<i class="fas fa-times"></i>' 
+                : '<i class="fas fa-bars"></i>';
+        });
+
+        // Закрытие мобильного меню при клике на ссылку
+        document.querySelectorAll('.mobile-nav-link').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.remove('active');
+                mobileToggle.innerHTML = '<i class="fas fa-bars"></i>';
+            });
+        });
+
+        // Плавный скролл
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 100,
+                        behavior: 'smooth'
+                    });
+                }
+            });
+        });
+
+        // Табы для Use Cases
+        const useCaseTabs = document.querySelectorAll('.usecase-tab');
+        const useCaseContents = document.querySelectorAll('.usecase-content');
+        
+        useCaseTabs.forEach(tab => {
+            tab.addEventListener('click', () => {
+                // Удаляем активный класс у всех табов и контента
+                useCaseTabs.forEach(t => t.classList.remove('active'));
+                useCaseContents.forEach(c => c.classList.remove('active'));
+                
+                // Добавляем активный класс текущему табу
+                tab.classList.add('active');
+                
+                // Показываем соответствующий контент
+                const target = tab.getAttribute('data-target');
+                document.getElementById(`${target}-content`).classList.add('active');
+            });
+        });
+
+        // Анимация столбцов сравнения стран
+        function animateCountryBars() {
+            document.querySelectorAll('.country-fill').forEach(bar => {
+                const width = bar.getAttribute('data-width');
+                setTimeout(() => {
+                    bar.style.width = `${width}%`;
+                }, 300);
+            });
+        }
+
+        // Запуск анимации при скролле
+        const countryComparison = document.querySelector('.country-comparison');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    animateCountryBars();
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.3 });
+
+        if (countryComparison) {
+            observer.observe(countryComparison);
+        }
+
+        // Наблюдатель для анимации при скролле
+        const fadeElements = document.querySelectorAll('.fade-in');
+        const fadeObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        fadeElements.forEach(element => {
+            fadeObserver.observe(element);
+        });
+
+        // Подсветка активного раздела при скролле
+        const sections = document.querySelectorAll('section[id]');
+        const navLinks = document.querySelectorAll('.nav-link');
+        const mobileNavLinks = document.querySelectorAll('.mobile-nav-link');
+        
+        window.addEventListener('scroll', () => {
+            let current = '';
+            
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                if (scrollY >= (sectionTop - 150)) {
+                    current = section.getAttribute('id');
+                }
+            });
+            
+            // Обновление активного пункта в десктопном меню
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${current}`) {
+                    link.classList.add('active');
+                }
+            });
+            
+            // Обновление активного пункта в мобильном меню
+            mobileNavLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === `#${current}`) {
+                    link.classList.add('active');
+                }
+            });
+            
+            // Эффект навигации при скролле
+            if (window.scrollY > 100) {
+                document.querySelector('.navbar').classList.add('scrolled');
+            } else {
+                document.querySelector('.navbar').classList.remove('scrolled');
+            }
+        });
+
+        // Диаграмма для технологии
+        const techChartOptions = {
+            series: [{
+                name: 'Традиционный подход',
+                data: [25, 45, 30, 55, 40, 35]
+            }, {
+                name: 'Preact',
+                data: [85, 92, 88, 95, 90, 94]
+            }],
+            chart: {
+                type: 'bar',
+                height: '100%',
+                foreColor: '#b0b7c3',
+                toolbar: { show: false },
+                fontFamily: 'Inter, sans-serif'
+            },
+            colors: ['#8a93b3', '#00f3ff'],
+            plotOptions: {
+                bar: {
+                    horizontal: false,
+                    columnWidth: '60%',
+                    borderRadius: 8,
+                    borderRadiusApplication: 'end',
+                },
+            },
+            dataLabels: { enabled: false },
+            stroke: { show: true, width: 2, colors: ['transparent'] },
+            xaxis: {
+                categories: ['Ранняя диагностика', 'Точность прогноза', 'Экономия времени врача', 'Профилактика заболеваний', 'Удовлетворенность пациентов', 'Экономическая эффективность'],
+                labels: { 
+                    style: { 
+                        colors: '#8a93b3',
+                        fontFamily: 'Inter, sans-serif',
+                        fontSize: '12px'
+                    } 
+                }
+            },
+            yaxis: {
+                title: { 
+                    text: 'Эффективность (%)', 
+                    style: { 
+                        color: '#b0b7c3',
+                        fontFamily: 'Inter, sans-serif',
+                        fontSize: '14px'
+                    } 
+                },
+                labels: { 
+                    style: { 
+                        colors: '#8a93b3',
+                        fontFamily: 'Inter, sans-serif'
+                    } 
+                },
+                min: 0,
+                max: 100
+            },
+            fill: { opacity: 1 },
+            tooltip: {
+                theme: 'dark',
+                y: {
+                    formatter: function(val) { return val + " %" }
+                }
+            },
+            legend: {
+                position: 'top',
+                horizontalAlign: 'center',
+                labels: { 
+                    colors: '#b0b7c3',
+                    fontFamily: 'Inter, sans-serif'
+                }
+            },
+            grid: {
+                borderColor: 'rgba(255, 255, 255, 0.1)',
+                strokeDashArray: 5
+            }
+        };
+
+        const techChart = new ApexCharts(document.querySelector("#techChart"), techChartOptions);
+        techChart.render();
+
+        // Диаграмма рынка
+        const marketChartOptions = {
+            series: [{
+                name: 'Рынок цифрового здравоохранения ($ млрд)',
+                data: [106, 138, 180, 220, 280, 350, 430, 520]
+            }],
+            chart: {
+                height: '100%',
+                type: 'area',
+                foreColor: '#b0b7c3',
+                toolbar: { show: false },
+                fontFamily: 'Inter, sans-serif',
+                zoom: { enabled: false }
+            },
+            colors: ['#00f3ff'],
+            dataLabels: { enabled: false },
+            stroke: { curve: 'smooth', width: 3 },
+            fill: {
+                type: 'gradient',
+                gradient: {
+                    shadeIntensity: 1,
+                    opacityFrom: 0.7,
+                    opacityTo: 0.2,
+                    stops: [0, 90, 100]
+                }
+            },
+            xaxis: {
+                categories: ['2019', '2020', '2021', '2022', '2023', '2024', '2025', '2026'],
+                labels: { 
+                    style: { 
+                        colors: '#8a93b3',
+                        fontFamily: 'Inter, sans-serif'
+                    } 
+                }
+            },
+            yaxis: {
+                title: { 
+                    text: 'Объем рынка ($ млрд)', 
+                    style: { 
+                        color: '#b0b7c3',
+                        fontFamily: 'Inter, sans-serif',
+                        fontSize: '14px'
+                    } 
+                },
+                labels: { 
+                    style: { 
+                        colors: '#8a93b3',
+                        fontFamily: 'Inter, sans-serif'
+                    } 
+                }
+            },
+            tooltip: { 
+                theme: 'dark',
+                x: { show: true },
+                y: {
+                    formatter: function(val) { return "$" + val + " млрд" }
+                }
+            },
+            grid: {
+                borderColor: 'rgba(255, 255, 255, 0.1)',
+                strokeDashArray: 5
+            }
+        };
+
+        const marketChart = new ApexCharts(document.querySelector("#marketChart"), marketChartOptions);
+        marketChart.render();
+
+        // Диаграмма монетизации
+        const revenueChartOptions = {
+            series: [44, 33, 23],
+            chart: {
+                height: '100%',
+                type: 'donut',
+                foreColor: '#b0b7c3',
+                fontFamily: 'Inter, sans-serif'
+            },
+            colors: ['#00f3ff', '#0aff9f', '#9d4edd'],
+            labels: ['B2C Подписки (44%)', 'B2B SaaS для клиник (33%)', 'B2G Государственные контракты (23%)'],
+            responsive: [{
+                breakpoint: 480,
+                options: { 
+                    chart: { width: 300 }, 
+                    legend: { position: 'bottom' } 
+                }
+            }],
+            legend: {
+                position: 'bottom',
+                labels: { 
+                    colors: '#b0b7c3',
+                    fontFamily: 'Inter, sans-serif'
+                }
+            },
+            plotOptions: {
+                pie: {
+                    donut: {
+                        size: '65%',
+                        labels: {
+                            show: true,
+                            total: {
+                                show: true,
+                                label: 'Общий доход',
+                                color: '#b0b7c3',
+                                fontFamily: 'Inter, sans-serif',
+                                fontSize: '16px',
+                                formatter: function(w) {
+                                    return '$2.8 млрд'
+                                }
+                            },
+                            value: {
+                                color: '#ffffff',
+                                fontFamily: 'Orbitron, sans-serif',
+                                fontSize: '22px',
+                                fontWeight: 700
+                            }
+                        }
+                    }
+                }
+            },
+            dataLabels: {
+                enabled: false
+            },
+            tooltip: {
+                theme: 'dark',
+                y: {
+                    formatter: function(val) {
+                        return "$" + (val/100 * 2.8).toFixed(1) + " млрд"
+                    }
+                }
+            }
+        };
+
+        const revenueChart = new ApexCharts(document.querySelector("#revenueChart"), revenueChartOptions);
+        revenueChart.render();
+
+        // Форма подписки
+        const newsletterForm = document.querySelector('.newsletter-form');
+        if (newsletterForm) {
+            const newsletterBtn = newsletterForm.querySelector('.btn');
+            const newsletterInput = newsletterForm.querySelector('.newsletter-input');
+            
+            newsletterBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                const email = newsletterInput.value;
+                
+                if (email && email.includes('@')) {
+                    // Имитация отправки
+                    alert(`Спасибо за подписку! На адрес ${email} отправлено подтверждение.`);
+                    newsletterInput.value = '';
+                } else {
+                    alert('Пожалуйста, введите корректный email адрес.');
+                }
+            });
+        }
+
+        // Инициализация анимаций при загрузке
+        window.addEventListener('load', () => {
+            animateCountryBars();
+            
+            // Адаптация размера шрифтов для очень больших экранов
+            if (window.innerWidth > 2000) {
+                document.documentElement.style.fontSize = '18px';
+            }
+            
+            // Адаптация для очень маленьких экранов
+            if (window.innerWidth < 400) {
+                document.documentElement.style.fontSize = '15px';
+            }
+            
+            // Проверка и корректировка меню при загрузке
+            if (window.innerWidth <= 992) {
+                // На мобильных устройствах
+                document.querySelector('.nav-menu').style.display = 'none';
+                document.querySelector('.nav-cta').style.display = 'none';
+                document.querySelector('.mobile-toggle').style.display = 'block';
+            } else {
+                // На ПК
+                document.querySelector('.nav-menu').style.display = 'flex';
+                document.querySelector('.nav-cta').style.display = 'inline-block';
+                document.querySelector('.mobile-toggle').style.display = 'none';
+                document.querySelector('.mobile-menu').style.display = 'none';
+            }
+        });
+
+        // Адаптация при изменении размера окна
+        window.addEventListener('resize', () => {
+            // Перерисовка диаграмм при изменении размера
+            if (window.techChart) {
+                window.techChart.updateOptions({});
+            }
+            if (window.marketChart) {
+                window.marketChart.updateOptions({});
+            }
+            if (window.revenueChart) {
+                window.revenueChart.updateOptions({});
+            }
+            
+            // Корректировка меню при изменении размера окна
+            if (window.innerWidth <= 992) {
+                // На мобильных устройствах
+                document.querySelector('.nav-menu').style.display = 'none';
+                document.querySelector('.nav-cta').style.display = 'none';
+                document.querySelector('.mobile-toggle').style.display = 'block';
+                
+                // Закрываем мобильное меню если оно было открыто
+                if (document.querySelector('.mobile-menu').classList.contains('active')) {
+                    document.querySelector('.mobile-menu').classList.remove('active');
+                    document.querySelector('.mobile-toggle').innerHTML = '<i class="fas fa-bars"></i>';
+                }
+            } else {
+                // На ПК
+                document.querySelector('.nav-menu').style.display = 'flex';
+                document.querySelector('.nav-cta').style.display = 'inline-block';
+                document.querySelector('.mobile-toggle').style.display = 'none';
+                document.querySelector('.mobile-menu').style.display = 'none';
+                document.querySelector('.mobile-menu').classList.remove('active');
+            }
+        });
+
+        // Сохранение ссылок на диаграммы для перерисовки
+        window.techChart = techChart;
+        window.marketChart = marketChart;
+        window.revenueChart = revenueChart;
+
+        // Консольное сообщение
+        console.log('%c PREACT - Будущее медицины сегодня ', 'background: linear-gradient(90deg, #00f3ff, #0aff9f); color: #0a0e17; font-size: 16px; font-weight: bold; padding: 10px; border-radius: 5px;');
+        console.log('%c Сайт полностью адаптирован для всех устройств ', 'background: #9d4edd; color: white; font-weight: bold; padding: 5px; border-radius: 3px;');
+    </script>
+</body>
+</html>
